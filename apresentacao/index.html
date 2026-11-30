@@ -185,22 +185,107 @@
 
 <section class="slide processo">
   <div>
-    <h2>Som e desempenho</h2>
+    <h2>Estados do jogo e troca de cenas</h2>
     <p class="quem"><span class="n">01</span>Guilherme Pombo</p>
     <ol>
-      <li><span>Tiros e vozes são <b>sintetizados uma vez na carga</b> (estalo, estampido, baque e eco) e tocados prontos</span></li>
-      <li><span>A música tem <b>5 camadas sempre tocando</b>; a tensão só muda o volume de cada uma</span></li>
-      <li><span>Antes da fase, um zumbi invisível de cada tipo força a <b>compilação dos shaders</b></span></li>
-      <li><span>A cada ~0,5 s o jogo mede o tempo de quadro; abaixo de 48 fps, baixa a resolução em 10%</span></li>
-      <li><span>Com folga, sobe aos poucos; placa integrada já começa em qualidade baixa</span></li>
+      <li><span>O jogo tem 6 cenas: <b>menu, cutscene, base, mapa do Rio, fase e placar</b>; o prólogo e os finais são cutscenes</span></li>
+      <li><span>O <b>main.js</b> encadeia a campanha: menu, prólogo, mapa, fase, dilema, base, e de novo</span></li>
+      <li><span>Na fase 6 o dilema vem antes da missão, e vencer leva ao final e ao placar</span></li>
+      <li><span>Trocar de cena chama o <b>dispose</b> da antiga, que libera som, HUD, pós-processo e malhas</span></li>
+      <li><span>A nova cena faz o <b>init</b>, e a resolução volta ao valor base</span></li>
+      <li><span>O laço roda a cada quadro com <b>dt</b> limitado a 0,05 s, e dentro da fase há estados: jogando, escolhendo, vitória, derrota</span></li>
     </ol>
   </div>
   <div class="lado-d">
-    <figure><img src="img/quadros/tiro1.jpg" alt=""><figcaption class="cap">Música a 92 bpm em ré menor, que sobe com os zumbis caçando</figcaption></figure>
-    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Compilação e cache de shaders antes do jogo, e resolução dinâmica (renderizar menos pixels quando o quadro atrasa).</p><p class="arq">SomBanco.js · SomMusica.js · ArenaScene.js · Game.js</p></div>
+    <figure><img src="img/01-menu.jpg" alt=""><figcaption class="cap"><b>O menu</b>, a primeira cena do jogo</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Máquina de estados de cenas e laço de jogo com passo de tempo variável (delta time).</p><p class="arq">main.js · Game.js · ArenaScene.js</p></div>
   </div>
   <span class="pagina"></span>
-  <aside class="notas"><b>Guilherme:</b> Todo som é gerado em código. Pra não engasgar, a gente sintetiza tudo uma vez na carga. A música tem cinco camadas e a tensão mexe só no volume. E pra rodar em notebook: os shaders compilam antes da fase e a resolução se ajusta sozinha.</aside>
+  <aside class="notas"><b>Guilherme:</b> O jogo é uma máquina de estados: menu, cutscene, base, mapa, fase e placar. O main.js decide qual vem depois de qual. Na troca, a cena velha libera tudo da memória e a nova se monta. E o laço usa o tempo entre quadros, limitado, pra nada pular num tranco.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>A câmera de combate</h2>
+    <p class="quem"><span class="n">01</span>Guilherme Pombo</p>
+    <ol>
+      <li><span>Câmera em perspectiva com <b>FOV 78</b>; a matriz de projeção é montada à mão</span></li>
+      <li><span>Mirar fecha o FOV conforme a arma: de 68 na escopeta a 22 no rifle; no deslize abre para 86</span></li>
+      <li><span>Cada tiro soma <b>recuo</b>; recuo, tremor e pouso voltam ao normal com decaimento exponencial</span></li>
+      <li><span><b>Tremor</b> por evento: 0,6 × recuo no disparo, 0,05 no abate, 0,1 na cabeça, 0,3 na explosão</span></li>
+      <li><span>Ao andar, a câmera <b>balança</b> em senos proporcionais à velocidade, e mergulha ao pousar</span></li>
+      <li><span>A arma fica numa <b>cena separada</b>, desenhada por cima com a profundidade limpa: não atravessa parede</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/armas/escopeta.jpg" alt=""><figcaption class="cap"><b>A escopeta</b>, uma das 8 armas presas à câmera</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Projeção perspectiva com FOV variável e um passe de render separado para a arma (viewmodel), limpando só o depth buffer.</p><p class="arq">CameraRig.js · Player.js · ArenaScene.js · PosProcesso.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Guilherme:</b> A câmera da fase tem várias camadas: o FOV fecha quando você mira, cada tiro dá um coice, explosão e abate dão tremor, e andar faz ela balançar. A arma é desenhada numa segunda passada, por cima de tudo, por isso ela nunca entra na parede.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Impacto sem sangue</h2>
+    <p class="quem"><span class="n">01</span>Guilherme Pombo</p>
+    <ol>
+      <li><span>Um único sistema de <b>600 partículas</b> é reaproveitado; nada é criado por tiro</span></li>
+      <li><span><b>Faíscas</b> douradas na parede, no ninho e na blindagem; poeira no chão</span></li>
+      <li><span>Acerto no zumbi solta partículas verde-acinzentadas: 9 no corpo, 16 na cabeça</span></li>
+      <li><span><b>Rastro</b> das balas: 12 linhas em rodízio, da boca da arma ao ponto de acerto, que somem em 0,07 s</span></li>
+      <li><span><b>Parada no acerto</b>: o tempo congela 0,035 s no abate e 0,06 s na cabeça</span></li>
+      <li><span>O <b>marcador</b> na mira pisca: branco no acerto, vermelho no abate, verde maior na cabeça</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/quadros/tiro3.jpg" alt=""><figcaption class="cap">O clarão e o rastro de um tiro</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Sistema de partículas com velocidade, gravidade e vida, e pooling de objetos para não alocar memória no combate.</p><p class="arq">Efeitos.js · ArenaScene.js · Hud.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Guilherme:</b> O jogo não tem sangue, como pedia o documento de design. O peso do tiro vem de outras coisas: faísca, poeira, o rastro da bala, um congelamento de uma fração de segundo no abate e o marcador na mira. As partículas são um conjunto fixo de 600 que a gente reaproveita.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Som e música em código</h2>
+    <p class="quem"><span class="n">01</span>Guilherme Pombo</p>
+    <ol>
+      <li><span>Tiros e vozes são <b>sintetizados uma vez na carga</b>: estalo, estampido, baque e eco</span></li>
+      <li><span>Na hora do tiro, o som pronto só é tocado, por isso não engasga com tiros seguidos</span></li>
+      <li><span>Sons com posição passam por um <b>panner</b> 3D, e um limitador segura o volume final</span></li>
+      <li><span>A música (92 bpm, ré menor) tem <b>5 camadas sempre tocando</b></span></li>
+      <li><span>A tensão só muda o volume das camadas: 1 com zumbi ativo, 2 com caçada perto, 3 com chefe</span></li>
+      <li><span>A tensão sobe na hora e só desce depois de 4 s sem motivo</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/quadros/tiro1.jpg" alt=""><figcaption class="cap">A música sobe quando os zumbis começam a caçar</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Áudio procedural com Web Audio: síntese offline em buffers e espacialização 3D.</p><p class="arq">SomBanco.js · Som.js · SomMusica.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Guilherme:</b> Nenhum som do jogo é gravado, tirando as vozes: tudo é gerado em código. Pra não engasgar, a gente sintetiza uma vez na carga. A música tem cinco camadas tocando juntas, e a tensão do combate só mexe no volume de cada uma.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Qualidade gráfica automática</h2>
+    <p class="quem"><span class="n">01</span>Guilherme Pombo</p>
+    <ol>
+      <li><span>O renderizador pede a <b>placa dedicada</b> (high-performance) em notebook com duas placas</span></li>
+      <li><span>O jogo lê o nome da placa: Intel, Mesa ou software caem em <b>qualidade baixa</b></span></li>
+      <li><span>Baixa: resolução 1x, sombra PCF simples, <b>sem bloom</b> e menos amostras no desfoque</span></li>
+      <li><span>Alta: resolução até 1,5x, sombra suave e bloom</span></li>
+      <li><span>Antes da fase, um zumbi invisível de cada tipo força a <b>compilação dos shaders</b></span></li>
+      <li><span>Na fase, abaixo de 48 fps a resolução cai 10% por vez, até 60%; com folga, volta a subir</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/14-fase-pao-de-acucar.jpg" alt=""><figcaption class="cap">A escolha fica guardada e pode ser forçada na URL</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Shadow map com filtragem PCF, compilação de shaders antecipada e resolução dinâmica.</p><p class="arq">Game.js · qualidade.js · ArenaScene.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Guilherme:</b> Pra rodar em notebook de faculdade, o jogo se ajusta sozinho. Ele pede a placa de vídeo dedicada, olha o nome da placa e escolhe a qualidade. Compila os shaders antes da fase pra não travar no meio. E, se o quadro atrasar, baixa a resolução aos poucos.</aside>
 </section>
 
 <section class="slide problemas">
@@ -351,6 +436,27 @@
   <aside class="notas"><b>João Pedro Carneiro:</b> O ninho escuta: tiro e corrida enchem o alerta, e com 100 ele estoura. Mas tem trava: só solta se tiver menos de 22 vivos e nenhum outro ninho tiver estourado há pouco. E pra nada nascer dentro de prédio, o mapa vira uma grade e um flood fill marca só onde o Rafael consegue chegar.</aside>
 </section>
 
+<section class="slide processo">
+  <div>
+    <h2>Tiro na cabeça e blindagem</h2>
+    <p class="quem"><span class="n">02</span>João Pedro Carneiro</p>
+    <ol>
+      <li><span>Cada zumbi tem uma <b>malha de cabeça</b>; chapéus e bolhas são filhos dela</span></li>
+      <li><span>O tiro é um raio; o jogo <b>sobe na hierarquia</b> do objeto atingido até achar a cabeça</span></li>
+      <li><span>Na cabeça o dano multiplica: pistola 2×, revólver 2,5×, rifle 3×, escopeta 1,4×</span></li>
+      <li><span>O <b>Torcedor Bruto</b> tem blindagem 0,5: fora da cabeça leva metade; o Capitão, 0,55</span></li>
+      <li><span>A blindagem não vale na cabeça; no blindado sai faísca e som de metal</span></li>
+      <li><span>Blindados quase não cambaleiam: 0,03 s de atordoamento contra 0,18 s</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/elenco/zumbi_torcedor.jpg" alt=""><figcaption class="cap"><b>O Torcedor Bruto</b>, com as placas</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Raycasting contra uma hierarquia de malhas: o grafo de cena diz qual parte do corpo foi atingida.</p><p class="arq">Zombie.js · armas.js · zombies.js · ArenaScene.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>João Pedro Carneiro:</b> Mirar na cabeça compensa: o jogo sabe que acertou a cabeça subindo pela hierarquia do objeto que o raio tocou, e multiplica o dano. O Torcedor tem blindagem e leva metade no corpo, então ele ensina a mirar na cabeça.</aside>
+</section>
+
 <section class="slide problemas">
   <div class="topo"><span class="n">02</span><h2>O que deu errado e como resolvemos</h2><span class="quem">João Pedro Carneiro</span></div>
   <div class="corpo">
@@ -475,6 +581,51 @@
   <aside class="notas"><b>Davi:</b> O que você ganha na fase vira moeda: sucata pelos abates e suprimentos pelas estrelas. Com isso você sobe as estações, e o efeito entra na próxima fase. A Reconquista soma o desempenho de cada fase com um peso, e o abrigo cresce em sete níveis. Tudo salva sozinho no navegador, e dá pra exportar o save.</aside>
 </section>
 
+<section class="slide processo">
+  <div>
+    <h2>O jogo salvo</h2>
+    <p class="quem"><span class="n">03</span>Davi Friggi</p>
+    <ol>
+      <li><span>O save fica no navegador, na chave <b>rz-save</b></span></li>
+      <li><span>Guarda a campanha inteira: medidores, dilemas, estações, recursos, armas, fases, Reconquista e recordes</span></li>
+      <li><span>É <b>automático</b>: qualquer mudança salva 150 ms depois, juntando mudanças seguidas</span></li>
+      <li><span>No menu, <b>Continuar</b> mostra um resumo: fase, % da cidade, pontos e data</span></li>
+      <li><span><b>Salvar no computador</b> baixa rio-zero-save-AAAA-MM-DD.json; <b>Carregar</b> abre o arquivo</span></li>
+      <li><span>Antes de carregar, o arquivo é <b>validado</b>: jogo, versão do save e versão da história</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/01-menu.jpg" alt=""><figcaption class="cap"><b>O menu</b>, com Continuar e Carregar do computador</figcaption></figure>
+    <div class="cg"><span>Por que um arquivo</span><p>Para levar a campanha para outro computador ou navegador, como no dia da apresentação.</p><p class="arq">Save.js · StorySystem.js · Menus.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Davi:</b> O jogo salva sozinho no navegador a cada mudança. E dá pra baixar o save num arquivo .json e carregar em outro computador. Antes de carregar, o arquivo é conferido, pra um save quebrado não estragar o jogo.</aside>
+</section>
+
+<section class="slide dupla">
+  <div>
+    <h2>O abrigo que cresce</h2>
+    <p class="quem"><span class="n">03</span>Davi Friggi</p>
+    <table class="t" style="font-size:21px">
+      <tr><th>Fases</th><th>O que aparece no Forte</th></tr>
+      <tr><td>0</td><td>Muralha, portão e cúpula: acampamento improvisado</td></tr>
+      <tr><td>1</td><td>Faixa "O Forte resiste", toldo, varal e remédios</td></tr>
+      <tr><td>2</td><td>Cozinha, caixa-d'água, horta e a caminha do Caramelo</td></tr>
+      <tr><td>3</td><td>Painel solar, bandeirinhas, tendas e antena</td></tr>
+      <tr><td>4</td><td>Passarela de vigia com holofote</td></tr>
+      <tr><td>5</td><td>Estufa e varal de lâmpadas no pátio</td></tr>
+      <tr><td>6</td><td>Bandeiras nas ameias e um mural grande</td></tr>
+    </table>
+    <p class="cap" style="font-size:21px">Civis andando: 2 + níveis comprados + 2 por fase + Reconquista ÷ 8, até 14.</p>
+  </div>
+  <div class="imgs">
+    <figure><img src="img/20-base.jpg" alt=""><figcaption class="cap"><b>A base</b>, montada de novo a cada visita</figcaption></figure>
+    <div class="cg" style="background:var(--cinza);border-left:4px solid var(--verde);padding:22px 26px"><span style="display:block;font:700 16px/1 var(--titulo);letter-spacing:.14em;text-transform:uppercase;color:var(--verde)">Conceito de Computação Gráfica</span><p style="margin-top:12px;font:500 21px/1.45 var(--texto)">Os lampiões têm luz pintada na parede e no chão, sem luz real, e as peças repetidas usam instancing e junção de malhas.</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Davi:</b> A cada fase vencida o Forte ganha coisa nova: primeiro o toldo e o varal, depois a cozinha e a caminha do Caramelo, depois tendas, a passarela de vigia, a estufa e por fim as bandeiras. O número de civis andando também cresce. E pra base continuar leve, a luz dos lampiões é pintada em vez de calculada.</aside>
+</section>
+
 <section class="slide problemas">
   <div class="topo"><span class="n">03</span><h2>O que deu errado e como resolvemos</h2><span class="quem">Davi Friggi</span></div>
   <div class="corpo">
@@ -587,6 +738,114 @@
   <aside class="notas"><b>Felipe:</b> No começo o final era só narrado. Agora ele é encenado: o Vilela fica caído, a horda sobe a escada, e dependendo das suas escolhas o Marcos ou a Helena fica pra trás segurando. Quando o sinal de rádio sai, amanhece.</aside>
 </section>
 
+<section class="slide processo">
+  <div>
+    <h2>Menu e pausa</h2>
+    <p class="quem"><span class="n">04</span>Felipe Zanata</p>
+    <ol>
+      <li><span>O menu tem o <b>memorial da Praça Mauá</b> em 3D ao fundo, com a câmera girando devagar (ciclo de 20 s)</span></li>
+      <li><span>Opções: Continuar, Novo jogo, Carregar e Salvar no computador, Controles e Créditos</span></li>
+      <li><span>Tudo funciona no <b>teclado</b> (setas, W/S, Enter, Esc) e no mouse, com entrada em cascata de 50 ms</span></li>
+      <li><span><b>Esc</b> abre a pausa, que também abre sozinha ao trocar de aba ou soltar o mouse</span></li>
+      <li><span>A pausa <b>para o laço</b> do jogo: Continuar, Reiniciar fase, Controles e Sair para o menu</span></li>
+      <li><span>O fundo escurece com desfoque de 4 px</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/ui/p-pausa.jpg" alt=""><figcaption class="cap"><b>A pausa</b>, por cima da fase</figcaption></figure>
+    <div class="cg"><span>Identidade nas telas</span><p>Um filtro no canvas tira a saturação do 3D atrás do menu (saturate 0,3, brilho 0,6) para o texto ler bem.</p><p class="arq">MenuScene.js · Menus.js · identidade.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Felipe:</b> O menu tem o memorial ao fundo, em 3D, com a câmera girando. Dá pra fazer tudo no teclado. A pausa realmente para o jogo, desligando o laço, e abre sozinha se você troca de aba.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>O HUD e a escolha de habilidade</h2>
+    <p class="quem"><span class="n">04</span>Felipe Zanata</p>
+    <ol>
+      <li><span>O HUD divide a tela: pontos e objetivo no alto à esquerda, <b>bússola</b> no meio, vida e munição embaixo</span></li>
+      <li><span>A vida muda de cor abaixo de 50% e 25%, e uma <b>vinheta vermelha</b> entra abaixo de 35%</span></li>
+      <li><span>A bússola mostra 130° com marcas de zumbi, chefe e aliado, com a distância em metros</span></li>
+      <li><span>A munição tem <b>uma marca por bala</b>, alerta com 25% e a dica de recarregar</span></li>
+      <li><span>Ao derrubar um ninho, o jogo <b>pausa</b> e mostra 3 cartas sorteadas entre as 6 habilidades</span></li>
+      <li><span>A carta se escolhe com 1 a 3, setas ou mouse</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/ui/h-habilidade.jpg" alt=""><figcaption class="cap"><b>A escolha de habilidade</b> depois de um ninho</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Interface em HTML e CSS por cima do canvas WebGL; a mira abre conforme a dispersão real da arma.</p><p class="arq">Hud.js · EscolhaHabilidade.js · SkillSystem.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Felipe:</b> O HUD foi pensado pra ler de relance: vida embaixo à esquerda, munição embaixo à direita, bússola no alto com os zumbis marcados. E quando você derruba um ninho, o jogo para e oferece três habilidades.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>A caixa de diálogo</h2>
+    <p class="quem"><span class="n">04</span>Felipe Zanata</p>
+    <ol>
+      <li><span>O texto é <b>digitado</b> a 45 letras por segundo</span></li>
+      <li><span>O nome de quem fala aparece em caixa alta, com um quadrado na cor do personagem</span></li>
+      <li><span>Espaço, Enter ou clique: o primeiro completa o texto, o segundo avança</span></li>
+      <li><span>No dilema, as escolhas aparecem numeradas e se escolhem com <b>1 a 9</b> ou clique</span></li>
+      <li><span>Cada um dos 6 dilemas tem 2 lados: a opção do Marcos e a da Helena</span></li>
+      <li><span>A narração dublada toca junto, e a música abaixa para a voz</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/21-dilema.jpg" alt=""><figcaption class="cap"><b>Um dilema</b> na base, depois da Lapa</figcaption></figure>
+    <div class="cg"><span>Os números</span><p>6 dilemas, 2 opções cada, +6 para quem você apoia e −3 para o outro.</p><p class="arq">DialogueBox.js · story.js · SomVoz.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Felipe:</b> A caixa de diálogo digita o texto, mostra quem fala e, nos dilemas, numera as opções. Cada dilema é Marcos contra Helena, e a escolha vai direto pros medidores.</aside>
+</section>
+
+<section class="slide grade pad">
+  <div class="cabeca"><h2>Placar, agradecimento e créditos</h2><span class="quem"><span class="verde">04</span> · Felipe Zanata</span></div>
+  <p class="lead">Depois do final vem o <b>agradecimento</b> com os 6 nomes, e então o <b>placar</b>: pontos, estrelas, abates, a Reconquista e o "Por que esse final". Os créditos ficam no menu.</p>
+  <div class="g" style="grid-template-columns: repeat(3, 1fr); gap: 18px 20px; margin-top: 36px">
+    <figure><img src="img/34-agradecimento.jpg" alt="" style="aspect-ratio:16/9"><figcaption>Agradecimento <span>· "Obrigado por jogar Rio Zero."</span></figcaption></figure>
+    <figure><img src="img/33-placar-por-que.jpg" alt="" style="aspect-ratio:16/9"><figcaption>Placar <span>· com o motivo do final</span></figcaption></figure>
+    <figure><img src="img/ui/m-creditos.jpg" alt="" style="aspect-ratio:16/9"><figcaption>Créditos <span>· no menu inicial</span></figcaption></figure>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Felipe:</b> No fim, primeiro aparece o agradecimento com o nome do grupo. Depois o placar da campanha: pontos, estrelas, abates e o quadro que explica o final. Os créditos ficam no menu.</aside>
+</section>
+
+<section class="slide dupla">
+  <div>
+    <h2>Identidade visual</h2>
+    <p class="quem"><span class="n">04</span>Felipe Zanata</p>
+    <ul>
+      <li><b>Duas logos</b> em SVG: a principal (RIO ZERO, com o Cristo e o Ø cortado) e o monograma RZ</li>
+      <li><b>Cinco cores</b>, com o verde só para destaque e ação</li>
+      <li><b>Space Grotesk</b> nos títulos e <b>Montserrat</b> no texto</li>
+      <li>Toda a interface lê daqui: menus, HUD, diálogo, placar e esta apresentação</li>
+      <li>Um filtro tira a saturação do 3D por trás das telas</li>
+    </ul>
+  </div>
+  <div class="imgs">
+    <div style="display:grid;grid-template-columns:1fr 180px;gap:28px;align-items:center;background:var(--cinza);padding:40px">
+      <img src="img/logo-rio-zero.svg" alt="" style="width:100%;aspect-ratio:auto">
+      <img src="img/logo-rz.svg" alt="" style="width:100%;aspect-ratio:auto">
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+      <div><div style="height:110px;background:#0b0b0b;border:1px solid #333"></div><p class="cap">#0b0b0b</p></div>
+      <div><div style="height:110px;background:#1f1f1f"></div><p class="cap">#1f1f1f</p></div>
+      <div><div style="height:110px;background:#a7a7a7"></div><p class="cap">#a7a7a7</p></div>
+      <div><div style="height:110px;background:#b7ff3b"></div><p class="cap">#b7ff3b</p></div>
+      <div><div style="height:110px;background:#eaeaea"></div><p class="cap">#eaeaea</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <p style="font:700 52px/1 var(--titulo)">Space Grotesk</p>
+      <p style="font:600 40px/1.2 var(--texto)">Montserrat</p>
+    </div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Felipe:</b> A identidade ficou num arquivo só, que a interface inteira lê: cinco cores, com o verde reservado pro que é ação, e duas fontes. As logos são do grupo, em SVG. Até esta apresentação usa a mesma identidade.</aside>
+</section>
+
 <section class="slide problemas">
   <div class="topo"><span class="n">04</span><h2>O que deu errado e como resolvemos</h2><span class="quem">Felipe Zanata</span></div>
   <div class="corpo">
@@ -640,6 +899,27 @@
   <div class="marca"><img src="img/logo-rz.svg" alt="">Área 5</div>
   <span class="pagina"></span>
   <aside class="notas"><b>Okita:</b> A minha área é a arte dos personagens. Ninguém aqui é modelo importado: todo mundo é montado em código. E cada figurino conta alguma coisa: a Helena é médica, então tem jaleco e estetoscópio; o Zeca mexe com as armas, então tem óculos de solda; o Vilela é o diretor da Biovida, de terno e com a caneta injetora.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>O Caramelo</h2>
+    <p class="quem"><span class="n">05</span>João Pedro Okita</p>
+    <ol>
+      <li><span>Feito em código: corpo em cápsula, focinho, <b>orelhas caídas</b>, rabo de 3 segmentos e 4 patas articuladas</span></li>
+      <li><span>Pelo com textura e o mesmo contorno de borda dos personagens</span></li>
+      <li><span>Estados: preso, seguindo, atacando, pulando e morto</span></li>
+      <li><span>Seguindo, anda atrás e ao lado; com o Rafael parado por 0,9 s, <b>senta à frente</b> dele, à vista</span></li>
+      <li><span>Ataca zumbi que caça o Rafael a até 9 m: morde 15 a cada 0,9 s e atordoa</span></li>
+      <li><span>O rabo abana num seno: rápido seguindo, devagar preso e mais forte quando late</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/elenco/caramelo.jpg" alt=""><figcaption class="cap"><b>O Caramelo</b>, o vira-lata de Santa Teresa</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Modelo hierárquico com articulações nas patas e no rabo, animado por funções seno.</p><p class="arq">Caramelo.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Okita:</b> O Caramelo é resgatado em Santa Teresa e depois te acompanha. Ele é montado em código como os humanos, com patas articuladas e um rabo de três partes que abana num seno. Se você para, ele senta na sua frente, onde dá pra ver. E ele ajuda: morde zumbi que estiver te caçando.</aside>
 </section>
 
 <section class="slide processo">
@@ -703,6 +983,65 @@
   </div>
   <span class="pagina"></span>
   <aside class="notas"><b>Okita:</b> Em vez de modelar cada zumbi do zero, todos partem da mesma base e uma função por tipo põe o visual por cima. As armas são desenhadas de perfil e extrudadas. E tem um truque de shader: um brilho na borda que separa o personagem do fundo escuro sem gastar luz.</aside>
+</section>
+
+<section class="slide grade pad">
+  <div class="cabeca"><h2>As 8 armas, feitas em código</h2><span class="quem"><span class="verde">05</span> · João Pedro Okita</span></div>
+  <p class="lead">Perfis desenhados e <b>extrudados com chanfro</b>, fita isolante enrolada, madeira com textura e metal que reflete um céu noturno pintado em canvas.</p>
+  <div class="g" style="grid-template-columns: repeat(4, 1fr); gap: 18px 20px; margin-top: 36px">
+    <figure><img src="img/armas/besta.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Besta improvisada</figcaption></figure>
+    <figure><img src="img/armas/pistola.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Pistola 9 mm</figcaption></figure>
+    <figure><img src="img/armas/revolver.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Revólver .38</figcaption></figure>
+    <figure><img src="img/armas/submetralhadora.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Submetralhadora</figcaption></figure>
+    <figure><img src="img/armas/escopeta.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Escopeta de cano serrado</figcaption></figure>
+    <figure><img src="img/armas/fuzil.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Fuzil velho</figcaption></figure>
+    <figure><img src="img/armas/rifle.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Rifle de caça</figcaption></figure>
+    <figure><img src="img/armas/facao.jpg" alt="" style="aspect-ratio:760/420"><figcaption>Facão</figcaption></figure>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Okita:</b> As oito armas são modelos feitos em código: o perfil é desenhado e extrudado, e por cima vêm a fita isolante, a madeira e o metal. Nada foi importado.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Armas e acessórios em 1ª pessoa</h2>
+    <p class="quem"><span class="n">05</span>João Pedro Okita</p>
+    <ol>
+      <li><span>A arma tem as <b>mãos e mangas</b> do Rafael e fica presa a uma segunda câmera, de FOV 70</span></li>
+      <li><span>Fica no quadril e muda de posição ao mirar, com balanço de caminhada e inércia do mouse</span></li>
+      <li><span>Os <b>8 acessórios</b> se encaixam em pontos de mira e trilho de cada arma; o silenciador empurra a boca</span></li>
+      <li><span>O centro da mira de ponto vermelho e da luneta vai à altura do olho</span></li>
+      <li><span>No <b>tiro</b> o modelo recua e gira; no revólver o tambor gira 60°</span></li>
+      <li><span>Na <b>recarga</b> a arma desce e gira, e o pente cai 0,22 m e volta; o facão golpeia em arco</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/e-equipamento.jpg" alt=""><figcaption class="cap"><b>O equipamento</b>, com os encaixes de acessório</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Viewmodel em câmera separada e montagem por pontos de encaixe (transformações relativas à arma).</p><p class="arq">modelosArmas.js · modelosAcessorios.js · Arma.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Okita:</b> Em primeira pessoa a arma vem com as mãos do Rafael, numa câmera própria. Os acessórios encaixam em pontos marcados em cada arma, e a luneta fica alinhada com o olho. E as animações de tiro e recarga são feitas em código: o coice, o tambor do revólver girando, o pente caindo.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Golpe, queda e morte</h2>
+    <p class="quem"><span class="n">05</span>João Pedro Okita</p>
+    <ol>
+      <li><span><b>Preparo</b>: o zumbi ergue os braços e os olhos ficam vermelhos, de 0,3 a 0,7 s conforme o tipo</span></li>
+      <li><span>O golpe só acerta se o Rafael ainda estiver perto; levar tiro cancela o golpe</span></li>
+      <li><span>Ao levar tiro, ele é <b>empurrado</b>, pisca e atordoa 0,18 s</span></li>
+      <li><span><b>Queda</b>: cai de costas na direção do tiro, 83°, em cerca de 0,42 s, com ease cúbico</span></li>
+      <li><span>Afunda 0,15 m e escorrega com o empurrão; depois vira poeira</span></li>
+      <li><span>O Vilela não cai: ajoelha curvado e fica respirando até o golpe final</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/quadros/alfa.jpg" alt=""><figcaption class="cap"><b>O Paciente Zero Alfa</b>, com pose de ataque própria</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Animação procedural por interpolação com easing, sem arquivo de animação.</p><p class="arq">Zombie.js · comportamentos.js · zombies.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Okita:</b> Os golpes e as quedas também são animados em código. O preparo é o aviso: braços sobem, olho acende. A queda é para trás, na direção do tiro, com uma curva de aceleração pra parecer peso. Nada disso vem de arquivo de animação.</aside>
 </section>
 
 <section class="slide problemas">
@@ -832,6 +1171,69 @@
   </div>
   <span class="pagina"></span>
   <aside class="notas"><b>Soldera:</b> As texturas são geradas em código com ruído, e de cada uma sai um mapa de altura. Desse mapa a gente tira o normal map pela diferença entre pixels vizinhos, e é isso que faz o paralelepípedo reagir à luz. A tecla H mostra a grade de UV. Por cima de tudo, bloom, correção de cor e vinheta.</aside>
+</section>
+
+<section class="slide grade pad">
+  <div class="cabeca"><h2>Peças de rua</h2><span class="quem"><span class="verde">06</span> · João Pedro Soldera</span></div>
+  <p class="lead">Mais de 25 peças no kit, com <b>sorteio</b>: carro batido, de porta aberta ou de vidro trincado, pneu murcho, táxi em 20%, amendoeira vermelha em 45%, carrinho tombado.</p>
+  <div class="g" style="grid-template-columns: repeat(6, 1fr); gap: 18px 20px; margin-top: 36px">
+    <figure><img src="img/rua/sedan.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Carro</figcaption></figure>
+    <figure><img src="img/rua/taxi.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Táxi</figcaption></figure>
+    <figure><img src="img/rua/onibus.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Ônibus</figcaption></figure>
+    <figure><img src="img/rua/orelhao.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Orelhão</figcaption></figure>
+    <figure><img src="img/rua/mesa.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Mesa de bar</figcaption></figure>
+    <figure><img src="img/rua/barreira.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Barreira</figcaption></figure>
+    <figure><img src="img/rua/fogo.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Barril com fogo</figcaption></figure>
+    <figure><img src="img/rua/lixo.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Lixo</figcaption></figure>
+    <figure><img src="img/rua/amendoeira.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Amendoeira</figcaption></figure>
+    <figure><img src="img/rua/semaforo.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Semáforo</figcaption></figure>
+    <figure><img src="img/rua/carrinho.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Carrinho de mercado</figcaption></figure>
+    <figure><img src="img/rua/conteiner.jpg" alt="" style="aspect-ratio:4/3"><figcaption>Contêiner</figcaption></figure>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Soldera:</b> As ruas são montadas com um kit de peças do Rio: carro, táxi, ônibus, orelhão, mesa de bar, barricada, fogo e lixo. Quase tudo tem sorteio, então cada carro pode estar batido, com a porta aberta ou com pneu murcho, e nenhuma rua fica igual.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Pós-processamento</h2>
+    <p class="quem"><span class="n">06</span>João Pedro Soldera</p>
+    <ol>
+      <li><span>Ordem dos passes: cena, <b>bloom</b>, acabamento e saída</span></li>
+      <li><span>Bloom: força 0,55, raio 0,45, limiar 0,78, em 1/4 da resolução</span></li>
+      <li><span><b>Correção de cor</b>: sombras puxadas para azul e luzes para âmbar, contraste 1,06</span></li>
+      <li><span><b>Vinheta</b> 0,45 na fase e na base, 0,9 nas cutscenes, com grão de filme</span></li>
+      <li><span>Nas cutscenes há desfoque de profundidade: 16 amostras em espiral em meia resolução</span></li>
+      <li><span>Em qualidade baixa o bloom sai e o desfoque usa 10 amostras</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/11-fase-lapa.jpg" alt=""><figcaption class="cap"><b>A Lapa</b>: o brilho das luzes vem do bloom</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Pós-processamento em passes: bloom por limiar, color grading, vinheta e profundidade de campo.</p><p class="arq">PosProcesso.js · qualidade.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Soldera:</b> Depois que a cena é desenhada, ela passa por filtros. O bloom faz as luzes fortes brilharem, a correção de cor deixa as sombras azuladas e as luzes quentes, e a vinheta escurece as bordas. Nas cutscenes ainda tem desfoque de profundidade, como numa lente.</aside>
+</section>
+
+<section class="slide processo">
+  <div>
+    <h2>Cidade e céu de fundo</h2>
+    <p class="quem"><span class="n">06</span>João Pedro Soldera</p>
+    <ol>
+      <li><span>O céu é uma <b>esfera de raio 190</b> com degradê em shader e brilho da lua; cada mapa tem suas cores</span></li>
+      <li><span>Lua com halo e <b>300 estrelas</b> em pontos</span></li>
+      <li><span><b>Neblina</b> por mapa, na cor do fundo: na Lapa vai de 16 a 70 m, no Corcovado de 22 a 140 m</span></li>
+      <li><span>Até <b>48 prédios de fundo</b> de 8 a 34 m nascem fora da borda, longe das quinas</span></li>
+      <li><span>Ao longe, silhuetas num panorama: o Cristo visto do Pão de Açúcar, o Pão de Açúcar visto do Corcovado</span></li>
+      <li><span>O Cristo em 3D de verdade, 30 m sobre pedestal de 8 m, fica no Corcovado</span></li>
+    </ol>
+  </div>
+  <div class="lado-d">
+    <figure><img src="img/15-fase-cristo.jpg" alt=""><figcaption class="cap"><b>O Corcovado</b>, com o Cristo em 3D</figcaption></figure>
+    <div class="cg"><span>Conceito de Computação Gráfica</span><p>Skydome com shader de degradê, neblina linear (fog) e impostores: silhuetas em panorama no lugar de modelos distantes.</p><p class="arq">iluminacaoAssada.js · kitMapa.js · palcos-visual.js · cristo.js</p></div>
+  </div>
+  <span class="pagina"></span>
+  <aside class="notas"><b>Soldera:</b> Pra parecer que a cidade continua, o mapa é cercado: um céu em esfera com degradê, lua e estrelas, neblina na cor do fundo e prédios gerados fora da borda. Os pontos turísticos longe são silhuetas num panorama. Só no Corcovado o Cristo é modelo 3D.</aside>
 </section>
 
 <section class="slide problemas">
