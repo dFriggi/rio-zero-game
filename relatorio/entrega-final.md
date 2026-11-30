@@ -166,7 +166,7 @@ Depois do final vem o placar da campanha, com o quadro **"Por que esse final"**:
 
 ## 7. Personagens
 
-Todos os personagens são montados em código pelo construtor de humanoides (`src/entities/Humanoid.js`), um grupo hierárquico com quadril, tronco, braços e pernas articulados. Cada um tem figurino com história: o Rafael com barba rala, curativo, arco e aljava; o Marcos com colete gasto e rádio; a Helena com jaleco, óculos e estetoscópio; o Zeca com óculos de solda e chave inglesa; a Dona Cida com avental de farinha; o Vilela de terno de risca de giz e caneta injetora. Os zumbis usam a mesma base com o visual de cada tipo por cima: fantasia de folião, pescoço inchado do Cuspidor, placas do Torcedor, barriga de gás do Explosivo e cristais do Alfa.
+Todos os personagens são montados em código pelo construtor de humanoides (`src/entities/Humanoid.js`), um grupo de peças em que os braços e as pernas são encadeados (ombro → cotovelo → mão, quadril → joelho → pé), para girar cada articulação a partir da anterior. Cada um tem figurino com história: o Rafael com barba rala, curativo, arco e aljava; o Marcos com colete gasto e rádio; a Helena com jaleco, óculos e estetoscópio; o Zeca com óculos de solda e chave inglesa; a Dona Cida com avental de farinha; o Vilela de terno de risca de giz e caneta injetora. Os zumbis usam a mesma base com o visual de cada tipo por cima: fantasia de folião, pescoço inchado do Cuspidor, placas do Torcedor, barriga de gás do Explosivo e cristais do Alfa.
 
 O andar acompanha a velocidade de verdade (o pé não escorrega), com quadril e ombros girando ao contrário e o joelho dobrando na hora certa. O Caramelo também é feito em código, com corpo em cápsula, orelhas caídas e rabo de dois segmentos.
 
