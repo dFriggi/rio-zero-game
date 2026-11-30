@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rio Zero (teste sem som)</title>
+  <link rel="stylesheet" href="../style.css" />
+  <script>
+    // teste local: o áudio nunca toca (o contexto nasce suspenso e não volta)
+    const Real = window.AudioContext || window.webkitAudioContext;
+    window.AudioContext = window.webkitAudioContext = class extends Real {
+      constructor(...a) { super(...a); super.suspend(); }
+      resume() { return Promise.resolve(); }
+    };
+    // com o painel escondido o navegador segura o laço: passo(n) roda n quadros de 1/30 s na mão (precisa de ?teste)
+    window.passo = (n = 1, render = false) => {
+      const g = window.rz.game;
+      g.renderer.setAnimationLoop(null);
+      window._t = window._t ?? 0;
+      for (let i = 0; i < n; i++) {
+        window._t += 1 / 30;
+        g.scene?.update(1 / 30, window._t);
+        if (render || i === n - 1) g.scene?.render(g.renderer);
+        g.input.endFrame();
+      }
+    };
+    window.tecla = (code) => ['keydown', 'keyup'].forEach((t) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true })));
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <script type="module" src="../src/main.js"></script>
+</body>
+</html>

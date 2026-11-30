@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+.vercel
+.env*
+
+# capturas do retrabalho visual (antes e depois): ficam só na máquina
+dev/retrabalho/*.png
+# páginas temporárias de teste das sessões
+dev/_*

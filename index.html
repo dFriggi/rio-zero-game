@@ -1,32 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rio Zero</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&family=Space+Grotesk:wght@500;700&display=swap" />
-    <link rel="stylesheet" href="style.css" />
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-        }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rio Zero</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       }
-    </script>
-  </head>
-  <body>
-    <aside id="painel" aria-label="Controles da demonstração"></aside>
-    <p id="carregando">Carregando as texturas…</p>
-
-    <div id="ajuda" hidden>
-      Modo apresentação · <b>H</b> volta ao jogo &nbsp;·&nbsp; <b>T</b> texturas &nbsp;·&nbsp; <b>U</b> grade UV &nbsp;·&nbsp;
-      <b>C</b> câmera &nbsp;·&nbsp; <b>1–5</b> luzes (<b>Shift</b> = só ela, <b>0</b> = todas) &nbsp;·&nbsp;
-      <b>P</b> perspectiva × ortográfica &nbsp;·&nbsp; <b>- / +</b> campo de visão &nbsp;·&nbsp; <b>L</b> fontes de luz &nbsp;·&nbsp; <b>G</b> grade
-    </div>
-
-    <script type="module" src="src/main.js"></script>
-  </body>
+    }
+  </script>
+</head>
+<body>
+  <!-- HUD, menus e diálogos são criados pelo código em src/ui/ -->
+  <script type="module" src="src/main.js"></script>
+</body>
 </html>
