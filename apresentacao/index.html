@@ -9,33 +9,10 @@
 </head>
 <body>
 <div id="palco">
-<section class="slide cartaz">
-<img src="img/novo/capa-cartaz.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-<span class="pagina"></span>
-<aside class="notas"><b>Felipe:</b> Boa tarde. A gente é o grupo do Rio Zero, um FPS de zumbi no Rio feito em three.js. Hoje cada um vai contar como construiu a sua parte: como era no começo, o que mudou e o antes e depois com IA.</aside>
-</section>
 <section class="slide video">
 <img class="so-pdf" src="img/quadros/lab.jpg" alt=""><p class="so-pdf dica-pdf">Trailer (82 s): video/rio-zero-trailer-leve.mp4</p><video src="video/rio-zero-trailer-leve.mp4" poster="img/quadros/lab.jpg" controls preload="metadata"></video>
 <span class="pagina"></span>
-<aside class="notas"><b>Todos:</b> Clicar no vídeo ou apertar o play (82 s). Depois do trailer, seta para a direita.</aside>
-</section>
-<section class="slide ">
-<div class="cab"><h2>A ideia</h2><span class="ref">docs/GDD.md · 22/10/2026</span></div>
-<div class="corpo"><div class="texto-img"><ul class="lista "><li><span>gênero</span><span><span class="riscado">tiro automático, câmera de cima, estilo Archero</span>FPS com mira manual</span></li><li><span>fase</span><span><span class="riscado">arena fixa com 3 a 5 ondas</span>mapa aberto, missão e extração</span></li><li><span>mapa do Rio</span><span><span class="riscado">o jogador escolhe a fase</span>briefing da missão, fases em ordem</span></li><li><span>ficou</span><span>O Rio como personagem, a base entre as fases, os dilemas, os 4 finais e a Reconquista</span></li><li><span>moldura</span><span>2041, o memorial na Praça Mauá: o jogo é a lembrança do Dia 1 ao Dia 90</span></li></ul><figure class="" style=""><img src="img/novo/b85-a.jpg" alt=""><figcaption>22/10 · b85fc25 · primeiro commit</figcaption></figure></div></div>
-<span class="pagina"></span>
-<aside class="notas"><b>Felipe:</b> A ideia começou num documento de design. Era pra ser um Archero no Rio: arena fixa, câmera de cima, o personagem atira sozinho quando para. O que sobreviveu foi o resto: o Rio como personagem, a base entre as fases, as decisões e os finais. O combate mudou em quatro dias.</aside>
-</section>
-<section class="slide ">
-<div class="cab"><h2>Como foi construído</h2><span class="ref">git log · 63 commits · 22/10 a 25/11</span></div>
-<div class="corpo"><p class="lead">Nenhum modelo 3D importado: personagens, armas, prédios e o Cristo são <b>código</b>. Primeiro tudo em caixas, depois cada peça ganha forma, textura e desgaste.</p><div class="tempo"><div><b>22/10</b><p>Copacabana jogável e o documento de design</p></div><div><b>26 e 27/10</b><p>FPS, história, HUD, base, Caramelo, mapas 2 a 6, som em código, luz assada</p></div><div><b>28/10 a 04/11</b><p>Armas e acessórios, abrigo que cresce, memorial refeito, ninho novo</p></div><div><b>18 a 23/11</b><p>Retrabalho visual das peças e do elenco, final e luta com o Vilela, vozes</p></div><div><b>24 e 25/11</b><p>Desempenho, texturas, Maracanã jogável e o final no Corcovado</p></div></div></div>
-<span class="pagina"></span>
-<aside class="notas"><b>Felipe:</b> Foram 63 commits em pouco mais de um mês. A regra desde o começo: tudo em código. Primeiro a gente montava em caixas pra ver se funcionava, e só depois cada peça ganhava forma de verdade.</aside>
-</section>
-<section class="slide ">
-<div class="cab"><h2>Onde e com o quê fizemos</h2><span class="ref">three.js r160 · JavaScript · navegador</span></div>
-<div class="corpo"><div class="texto-img larga"><ul class="lista "><li><span>plataforma</span><span>three.js e JavaScript no navegador, sem programa de modelagem</span></li><li><span>cenários</span><span>Em código: kit de peças de rua e um arquivo por mapa</span></li><li><span>personagens</span><span>Em código: esqueleto de blocos com roupa e rosto</span></li><li><span>cutscenes</span><span>Palcos em código no mesmo motor do jogo, com câmera dirigida</span></li><li><span>som</span><span>Vozes no ElevenLabs; música e efeitos gerados em código</span></li><li><span>IA</span><span>Refez as peças, montou os prédios e ajudou nas vozes e na música</span></li></ul><div class="empilha" style="grid-template-rows:minmax(0,1fr) minmax(0,1fr)"><figure class="contem" style=""><img src="img/novo/elenco-46e1536.jpg" alt=""><figcaption>personagens: código, sem modelo importado</figcaption></figure><figure class="dep" style=""><img src="img/novo/cena-lab.jpg" alt=""><figcaption>cutscene: palco em código</figcaption></figure></div></div></div>
-<span class="pagina"></span>
-<aside class="notas"><b>Felipe:</b> Uma pergunta comum é onde a gente fez os cenários e os personagens. Foi tudo em código, em three.js, rodando no navegador. Não teve Blender nem modelo baixado: o cenário é um kit de peças de rua montado por mapa, e os personagens são um esqueleto de blocos com roupa e rosto. As cutscenes usam o mesmo motor. A IA entrou em quatro pontos: refazer as peças, montar os prédios, as vozes e a música.</aside>
+<aside class="notas"><b>Felipe:</b> Boa tarde. A gente é o grupo do Rio Zero, um FPS de zumbi no Rio feito em three.js. Antes de tudo, o trailer. (Clicar no play, 82 s; no fim, botão › ou clicar fora do vídeo.)</aside>
 </section>
 <section class="slide ">
 <div class="cab"><h2>Como dividimos o trabalho</h2><span class="ref">docs/GDD.md seção 7 · docs/divisao-areas.html</span></div>
