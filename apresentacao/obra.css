@@ -1,0 +1,121 @@
+/* Rio Zero · apresentação final, visual "caderno de obra". Cores e fontes de src/ui/identidade.js */
+:root {
+  --preto: #0b0b0b; --cinza: #1f1f1f; --cinza-claro: #a7a7a7; --verde: #b7ff3b; --branco: #eaeaea; --linha: #3a3f33;
+  --titulo: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --texto: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #050505; color: var(--branco); font-family: var(--texto); overflow: hidden; height: 100%; }
+#palco { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; visibility: hidden;
+  background: #0d0f0c; background-image: linear-gradient(#b7ff3b0d 1px, transparent 1px), linear-gradient(90deg, #b7ff3b0d 1px, transparent 1px); background-size: 48px 48px;
+  transition: opacity .35s var(--ease), visibility 0s linear .35s; }
+.slide.ativo { opacity: 1; visibility: visible; transition: opacity .35s var(--ease); }
+.slide aside.notas { display: none; }
+img { display: block; }
+b { font-weight: 700; color: #fff; }
+
+/* Cabeçalho de toda página: título à esquerda, referência (arquivo, data, commit) à direita */
+.cab { position: absolute; left: 96px; right: 96px; top: 72px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;
+  border-bottom: 2px solid var(--verde); padding-bottom: 20px; }
+.cab h2 { font: 700 64px/1 var(--titulo); letter-spacing: -0.02em; }
+.cab .ref { font: 500 21px/1.2 var(--mono); color: var(--verde); text-align: right; white-space: nowrap; }
+.pagina { position: absolute; right: 96px; bottom: 36px; font: 500 17px/1 var(--mono); color: #6f746a; }
+.corpo { position: absolute; left: 96px; right: 96px; top: 214px; bottom: 84px; }
+
+/* Figuras com etiqueta no canto, no jeito das capturas de teste */
+figure { min-height: 0; min-width: 0; position: relative; border: 1px solid var(--linha); background: var(--preto); overflow: hidden; }
+figure img { width: 100%; height: 100%; object-fit: cover; }
+figure.contem img { object-fit: contain; }
+figcaption { position: absolute; left: -1px; top: -1px; font: 500 19px/1.2 var(--mono); background: var(--linha); color: var(--branco); padding: 9px 13px; max-width: 92%; }
+figure.dep figcaption, figure.ok figcaption { background: var(--verde); color: #000; }
+
+/* Lista de anotações: rótulo em mono à esquerda */
+.lista { list-style: none; }
+.lista li { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 17px 0; border-bottom: 1px dashed var(--linha); font: 500 27px/1.38 var(--texto); }
+.lista li > span:first-child { font: 700 19px/1.9 var(--mono); color: var(--verde); text-transform: lowercase; }
+.lista .riscado { display: block; text-decoration: line-through; text-decoration-color: #b7ff3b99; color: #7d8277; font-size: 23px; }
+.lista.curta li { grid-template-columns: 1fr; font-size: 28px; }
+.lead { font: 500 28px/1.45 var(--texto); color: #cfd3c9; max-width: 1500px; }
+.nota { position: absolute; font: 500 21px/1.35 var(--mono); color: var(--verde); background: #0b0b0bed; padding: 12px 16px; border-left: 3px solid var(--verde); }
+.fonte { position: absolute; left: 96px; bottom: 34px; font: 500 16px/1.3 var(--mono); color: #7d8277; }
+
+/* Layouts */
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; height: 100%; }
+.texto-img { display: grid; grid-template-columns: 760px 1fr; gap: 56px; height: 100%; }
+.texto-img.larga { grid-template-columns: 640px 1fr; }
+.empilha { display: grid; gap: 28px; height: 100%; min-height: 0; }
+.duas, .texto-img { grid-template-rows: minmax(0, 100%); }
+.grade { display: grid; gap: 22px; }
+
+/* Capa */
+.capa .fundo { position: absolute; inset: 0; }
+.capa .fundo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) brightness(.5); }
+.capa .fundo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0b0b0bf5 0%, #0b0b0bc0 42%, #0b0b0b10 80%); }
+.capa .bloco { position: absolute; left: 116px; top: 120px; width: 820px; }
+.capa .logo { width: 560px; height: auto; }
+.capa .sub { margin-top: 40px; font: 500 32px/1.4 var(--texto); color: #d7d7d7; }
+.capa .sub span { display: block; margin-top: 10px; font: 500 22px/1 var(--mono); color: var(--verde); }
+.capa .grupo { position: absolute; left: 116px; bottom: 96px; display: grid; grid-template-columns: repeat(3, auto); gap: 12px 48px; font: 600 24px/1.2 var(--texto); }
+
+/* fundo com HUD do jogo: corta a faixa de baixo */
+.semhud img { height: 122% !important; object-position: 50% 0; }
+
+/* Capa de área: foto grande e a ficha da área */
+.area .foto { position: absolute; left: 0; top: 0; bottom: 0; width: 1040px; border: 0; border-right: 2px solid var(--verde); }
+.area .ficha { position: absolute; left: 1112px; right: 96px; top: 96px; bottom: 96px; display: flex; flex-direction: column; }
+.area .num { font: 700 150px/.8 var(--titulo); color: var(--verde); letter-spacing: -0.04em; }
+.area h2 { font: 700 58px/1.02 var(--titulo); margin-top: 30px; letter-spacing: -0.02em; }
+.area .quem { font: 600 28px/1.2 var(--texto); margin-top: 18px; }
+.area .arq { font: 500 18px/1.5 var(--mono); color: #7d8277; margin-top: 14px; }
+.area .itens { margin-top: auto; list-style: none; }
+.area .itens li { font: 500 25px/1.38 var(--texto); padding: 13px 0; border-top: 1px dashed var(--linha); }
+.area .itens li span { display: block; font: 700 16px/1.6 var(--mono); color: var(--verde); }
+
+/* Linha do tempo */
+.tempo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 2px solid var(--linha); margin-top: 30px; }
+.tempo div { padding: 28px 26px 0 0; position: relative; }
+.tempo div::before { content: ''; position: absolute; top: -9px; left: 0; width: 16px; height: 16px; background: var(--verde); }
+.tempo b { display: block; font: 700 46px/1 var(--titulo); color: var(--verde); }
+.tempo p { font: 500 23px/1.4 var(--texto); margin-top: 14px; color: #d7dbd1; }
+
+/* Evolução: fila de rostos com data */
+.evolucao { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.evolucao figure { aspect-ratio: 1; }
+.evolucao p { margin-top: 12px; font: 500 20px/1.35 var(--texto); color: #cfd3c9; }
+.evolucao p b { display: block; font: 700 26px/1.2 var(--titulo); color: var(--verde); }
+
+/* Paleta */
+.paleta { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.paleta div { height: 90px; border: 1px solid var(--linha); }
+.paleta p { margin-top: 8px; font: 500 17px/1 var(--mono); color: var(--cinza-claro); }
+
+/* Trailer, demonstração e fim */
+.video { background: #000; }
+.video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.parte .fundo, .fim .fundo { position: absolute; inset: 0; }
+.parte .fundo img, .fim .fundo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.5) brightness(.42); }
+.parte .meio, .fim .meio { position: absolute; left: 120px; bottom: 150px; right: 120px; }
+.parte h2, .fim h2 { font: 700 110px/.95 var(--titulo); letter-spacing: -0.03em; }
+.parte p, .fim p { font: 500 30px/1.4 var(--texto); color: #d0d0d0; margin-top: 24px; }
+.fim .nomes { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: 40px; font: 600 24px/1 var(--texto); }
+
+#notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; z-index: 10;
+  background: rgba(20,20,20,.96); border-top: 2px solid var(--verde); padding: 18px 28px 22px;
+  font: 500 17px/1.5 var(--texto); color: var(--branco); display: none; }
+#notas.aberto { display: block; }
+#notas b { font-family: var(--titulo); color: var(--verde); }
+
+.so-pdf { display: none; }
+.dica-pdf { position: absolute; left: 96px; bottom: 56px; font: 700 32px/1.2 var(--titulo); color: var(--verde); background: rgba(11,11,11,.8); padding: 16px 24px; }
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { overflow: visible; height: auto; background: var(--preto); }
+  #palco { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { position: relative; width: 1920px; height: 1080px; opacity: 1; visibility: visible; page-break-after: always; break-after: page; }
+  #notas { display: none !important; }
+  .so-pdf { display: block; } .slide.video video { display: none; } .slide.video img.so-pdf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+}
+@media (prefers-reduced-motion: reduce) { .slide, .slide.ativo { transition: none; } }
